@@ -1,0 +1,26 @@
+version: '3.9'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - uploads_data:/app/uploads
+    environment:
+      - DATABASE_URL=sqlite:///./compliance_copilot.db
+      - SECRET_KEY=docker-dev-secret-change-in-production-please
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    command: >
+      sh -c "python setup_demo.py && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  uploads_data:
